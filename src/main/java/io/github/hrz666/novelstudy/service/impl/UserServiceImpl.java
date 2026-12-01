@@ -2,18 +2,24 @@ package io.github.hrz666.novelstudy.service.impl;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import io.github.hrz666.novelstudy.core.auth.UserHolder;
+import io.github.hrz666.novelstudy.core.common.constant.CommonConsts;
 import io.github.hrz666.novelstudy.core.common.constant.ErrorCodeEnum;
 import io.github.hrz666.novelstudy.core.common.exception.BusinessException;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.core.constant.DatabaseConsts;
 import io.github.hrz666.novelstudy.core.constant.SystemConfigConsts;
 import io.github.hrz666.novelstudy.core.util.JwtUtils;
+import io.github.hrz666.novelstudy.dao.entity.UserBookshelf;
+import io.github.hrz666.novelstudy.dao.entity.UserFeedback;
 import io.github.hrz666.novelstudy.dao.entity.UserInfo;
 import io.github.hrz666.novelstudy.dao.mapper.UserBookshelfMapper;
 import io.github.hrz666.novelstudy.dao.mapper.UserFeedbackMapper;
 import io.github.hrz666.novelstudy.dao.mapper.UserInfoMapper;
+import io.github.hrz666.novelstudy.dto.req.UserInfoUptReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserLoginReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserRegisterReqDto;
+import io.github.hrz666.novelstudy.dto.resp.UserInfoRespDto;
 import io.github.hrz666.novelstudy.dto.resp.UserLoginRespDto;
 import io.github.hrz666.novelstudy.dto.resp.UserRegisterRespDto;
 import io.github.hrz666.novelstudy.manager.redis.VerifyCodeManager;
@@ -106,6 +112,72 @@ public class UserServiceImpl implements UserService {
 
     }
 
+    /**
+     * 获取用户信息
+     */
+    @Override
+    public RestResp<UserInfoRespDto> getUserInfo(Long userid) {
+        UserInfo userInfo = userInfoMapper.selectById(userid);
+        return RestResp.ok(UserInfoRespDto.builder()
+                .nickName(userInfo.getNickName())
+                .userPhoto(userInfo.getUserPhoto())
+                .userSex(userInfo.getUserSex())
+                .build());
+    }
+
+    /**
+     * 更新用户信息
+     */
+    @Override
+    public RestResp<Void> updateUserInfo(UserInfoUptReqDto userInfoUptReqDto) {
+        UserInfo userInfo = new UserInfo();
+        userInfo.setId(userInfoUptReqDto.getUserId());
+        userInfo.setNickName(userInfoUptReqDto.getNickName());
+        userInfo.setUserPhoto(userInfoUptReqDto.getUserPhoto());
+        userInfo.setUserSex(userInfoUptReqDto.getUserSex());
+        userInfoMapper.updateById(userInfo);
+        return RestResp.ok();
+    }
+
+    /**
+     * 用户提交反馈
+     */
+    @Override
+    public RestResp<Void> saveFeedback(String content,Long userId) {
+        UserFeedback userFeedback=new UserFeedback();
+        userFeedback.setUserId(userId);
+        userFeedback.setContent(content);
+        userFeedback.setCreateTime(LocalDateTime.now());
+        userFeedback.setUpdateTime(LocalDateTime.now());
+        userFeedbackMapper.insert(userFeedback);
+        return RestResp.ok();
+    }
+
+    /**
+     * 删除反馈
+     */
+    @Override
+    public RestResp<Void> deleteFeedback(Long id, Long userId) {
+        QueryWrapper<UserFeedback> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.CommonColumnEnum.ID.getName(), id)
+                .eq(DatabaseConsts.UserFeedBackTable.COLUMN_USER_ID, userId);
+        userFeedbackMapper.delete(queryWrapper);
+        return RestResp.ok();
+    }
+
+    /**
+     * 获取书架状态
+     */
+    public RestResp<Integer> getBookshelfStatus(Long userId, Long bookId) {
+        QueryWrapper<UserBookshelf> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.UserBookshelfTable.COLUMN_USER_ID, userId)
+                .eq(DatabaseConsts.UserBookshelfTable.COLUMN_BOOK_ID, bookId);
+        return RestResp.ok(
+                userBookshelfMapper.selectCount(queryWrapper) > 0
+                        ? CommonConsts.YES
+                        : CommonConsts.NO
+        );
+    }
 
 
     /**
