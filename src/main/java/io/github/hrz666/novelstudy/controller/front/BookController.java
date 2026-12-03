@@ -113,6 +113,7 @@ public class BookController {
     @Operation(summary = "小说点击榜查询接口")
     @GetMapping("visit_rank")
     public RestResp<List<BookRankRespDto>> listVisitRankBooks() {
+
         return bookService.listVisitRankBooks();
     }
 
@@ -122,6 +123,7 @@ public class BookController {
     @Operation(summary = "小说新书榜查询接口")
     @GetMapping("newest_rank")
     public RestResp<List<BookRankRespDto>> listNewestRankBooks() {
+
         return bookService.listNewestRankBooks();
     }
 
@@ -131,6 +133,17 @@ public class BookController {
     @Operation(summary = "小说更新榜查询接口")
     @GetMapping("update_rank")
     public RestResp<List<BookRankRespDto>> listUpdateRankBooks() {
+
         return bookService.listUpdateRankBooks();
+    }
+
+    /**
+     * 小说最新评论查询接口
+     */
+    @Operation(summary = "小说最新评论查询接口")
+    @GetMapping("comment/newest_list")
+    public RestResp<BookCommentRespDto> listNewestComments(
+            @Parameter(description = "小说ID") Long bookId) {
+        return bookService.listNewestComments(bookId);
     }
 }

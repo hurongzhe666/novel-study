@@ -3,6 +3,7 @@ package io.github.hrz666.novelstudy.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.dao.entity.UserInfo;
+import io.github.hrz666.novelstudy.dto.req.UserCommentReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserInfoUptReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserLoginReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserRegisterReqDto;
@@ -70,4 +71,29 @@ public interface UserService {
      * @return
      */
     RestResp<Integer> getBookshelfStatus(Long userId, Long bookId);
+
+    /**
+     * 保存评论
+     *
+     * @param userCommentReqDto
+     * @return
+     */
+    RestResp<Void> saveComment(@Valid UserCommentReqDto userCommentReqDto);
+
+    /**
+     * 更新评论
+     *
+     * @param id
+     * @param content
+     * @return
+     */
+    RestResp<Void> updateComment(Long userId,Long id, String content);
+
+    /**
+     * 删除评论
+     *
+     * @param id
+     * @return
+     */
+    RestResp<Void> deleteComment(Long userId, Long id);
 }

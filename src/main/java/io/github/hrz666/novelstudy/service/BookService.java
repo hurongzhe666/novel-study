@@ -1,6 +1,8 @@
 package io.github.hrz666.novelstudy.service;
 
 
+import io.github.hrz666.novelstudy.core.common.req.PageReqDto;
+import io.github.hrz666.novelstudy.core.common.resp.PageRespDto;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.dto.resp.*;
 
@@ -70,4 +72,15 @@ public interface BookService {
      * 获取小说更新排名列表
      */
     RestResp<List<BookRankRespDto>> listUpdateRankBooks();
+
+    /**
+     * 获取小说评论列表
+     */
+    RestResp<PageRespDto<UserCommentRespDto>> listComments(Long userId, PageReqDto pageReqDto);
+
+
+    /**
+     * 获取小说最新评论
+     */
+    RestResp<BookCommentRespDto> listNewestComments(Long bookId);
 }

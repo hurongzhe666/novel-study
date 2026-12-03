@@ -2,6 +2,8 @@ package io.github.hrz666.novelstudy.service.impl;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import io.github.hrz666.novelstudy.core.annotation.Key;
+import io.github.hrz666.novelstudy.core.annotation.Lock;
 import io.github.hrz666.novelstudy.core.auth.UserHolder;
 import io.github.hrz666.novelstudy.core.common.constant.CommonConsts;
 import io.github.hrz666.novelstudy.core.common.constant.ErrorCodeEnum;
@@ -10,12 +12,9 @@ import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.core.constant.DatabaseConsts;
 import io.github.hrz666.novelstudy.core.constant.SystemConfigConsts;
 import io.github.hrz666.novelstudy.core.util.JwtUtils;
-import io.github.hrz666.novelstudy.dao.entity.UserBookshelf;
-import io.github.hrz666.novelstudy.dao.entity.UserFeedback;
-import io.github.hrz666.novelstudy.dao.entity.UserInfo;
-import io.github.hrz666.novelstudy.dao.mapper.UserBookshelfMapper;
-import io.github.hrz666.novelstudy.dao.mapper.UserFeedbackMapper;
-import io.github.hrz666.novelstudy.dao.mapper.UserInfoMapper;
+import io.github.hrz666.novelstudy.dao.entity.*;
+import io.github.hrz666.novelstudy.dao.mapper.*;
+import io.github.hrz666.novelstudy.dto.req.UserCommentReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserInfoUptReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserLoginReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserRegisterReqDto;
@@ -51,6 +50,10 @@ public class UserServiceImpl implements UserService {
 
     private final JwtUtils jwtUtils;
 
+    private final BookCommentMapper bookCommentMapper;
+
+    private final BookInfoMapper bookInfoMapper;
+
     //调用此方法将密码加密
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -58,6 +61,8 @@ public class UserServiceImpl implements UserService {
      * 32 位十六进制字符串，即旧版无盐 MD5 密码摘要的格式
      */
     private static final Pattern MD5_HEX_PATTERN = Pattern.compile("^[0-9a-f]{32}$");
+
+    private final UserCommentMapper userCommentMapper;
 
     /**
      * 判断密码是否为 BCrypt 哈希
@@ -177,6 +182,57 @@ public class UserServiceImpl implements UserService {
                         ? CommonConsts.YES
                         : CommonConsts.NO
         );
+    }
+
+    @Lock(prefix = "userComment")
+    @Override
+    public RestResp<Void> saveComment(
+            // 从前端传来的信息之中获取参数拼接成redis的key
+            @Key(expr = "#{userId + '::' + bookId}") UserCommentReqDto dto) {
+        // 校验书籍是否存在
+        BookInfo bookInfo = bookInfoMapper.selectById(dto.getBookId());
+        if (bookInfo == null) {
+            return RestResp.fail(ErrorCodeEnum.BOOK_NOT_FOUND);
+        }
+        // 校验用户是否已发表评论
+        QueryWrapper<BookComment> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.BookCommentTable.COLUMN_USER_ID, dto.getUserId())
+                .eq(DatabaseConsts.BookCommentTable.COLUMN_BOOK_ID, dto.getBookId());
+        if (bookCommentMapper.selectCount(queryWrapper) > 0) {
+            // 用户已发表评论
+            return RestResp.fail(ErrorCodeEnum.USER_COMMENTED);
+        }
+        BookComment bookComment = new BookComment();
+        bookComment.setBookId(dto.getBookId());
+        bookComment.setUserId(dto.getUserId());
+        bookComment.setCommentContent(dto.getCommentContent());
+        bookComment.setCreateTime(LocalDateTime.now());
+        bookComment.setUpdateTime(LocalDateTime.now());
+        bookCommentMapper.insert(bookComment);
+        return RestResp.ok();
+    }
+
+    /**
+     * 更新评论
+     */
+    @Override
+    public RestResp<Void> updateComment(Long userId, Long id, String content) {
+        QueryWrapper<BookComment> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.CommonColumnEnum.ID.getName(), id)
+                .eq(DatabaseConsts.BookCommentTable.COLUMN_USER_ID, userId);
+        BookComment bookComment = new BookComment();
+        bookComment.setCommentContent(content);
+        bookCommentMapper.update(bookComment, queryWrapper);
+        return RestResp.ok();
+    }
+
+    @Override
+    public RestResp<Void> deleteComment(Long userId, Long id) {
+        QueryWrapper<BookComment> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.CommonColumnEnum.ID.getName(), id)
+                .eq(DatabaseConsts.BookCommentTable.COLUMN_USER_ID, userId);
+        bookCommentMapper.delete(queryWrapper);
+        return RestResp.ok();
     }
 
 

@@ -1,17 +1,22 @@
 package io.github.hrz666.novelstudy.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.github.hrz666.novelstudy.core.auth.UserHolder;
 import io.github.hrz666.novelstudy.core.common.constant.ErrorCodeEnum;
 import io.github.hrz666.novelstudy.core.common.exception.BusinessException;
+import io.github.hrz666.novelstudy.core.common.req.PageReqDto;
+import io.github.hrz666.novelstudy.core.common.resp.PageRespDto;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.core.constant.DatabaseConsts;
-import io.github.hrz666.novelstudy.dao.entity.BookChapter;
-import io.github.hrz666.novelstudy.dao.entity.BookInfo;
+import io.github.hrz666.novelstudy.dao.entity.*;
 import io.github.hrz666.novelstudy.dao.mapper.BookChapterMapper;
+import io.github.hrz666.novelstudy.dao.mapper.BookCommentMapper;
 import io.github.hrz666.novelstudy.dao.mapper.BookInfoMapper;
 import io.github.hrz666.novelstudy.dto.resp.*;
 import io.github.hrz666.novelstudy.manager.cache.*;
+import io.github.hrz666.novelstudy.manager.dao.UserDaoManager;
 import io.github.hrz666.novelstudy.service.BookService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +26,8 @@ import org.springframework.util.CollectionUtils;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +40,8 @@ public class BookServiceImpl implements BookService {
     private final BookContentCacheManager bookContentCacheManager;
     private final BookChapterMapper bookChapterMapper;
     private final BookRankCacheManager bookRankCacheManager;
+    private final BookCommentMapper bookCommentMapper;
+    private final UserDaoManager userDaoManager;
 
 
     // 推荐小说数量
@@ -258,4 +267,97 @@ public class BookServiceImpl implements BookService {
         return RestResp.ok(bookRankCacheManager.listUpdateRankBooks());
     }
 
+    /**
+     * 获取用户评论列表查询接口
+     */
+    @Override
+    public RestResp<PageRespDto<UserCommentRespDto>> listComments(Long userId, PageReqDto pageReqDto) {
+        //设置好分页参数
+        IPage<BookComment> page = new Page<>();
+        page.setCurrent(pageReqDto.getPageNum());
+        page.setSize(pageReqDto.getPageSize());
+
+        //查询此用户所有评论列表
+        QueryWrapper<BookComment> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.BookCommentTable.COLUMN_USER_ID, userId)
+                .orderByDesc(DatabaseConsts.CommonColumnEnum.UPDATE_TIME.getName());
+        IPage<BookComment> bookCommentPage = bookCommentMapper.selectPage(page, queryWrapper);
+        List<BookComment> comments = bookCommentPage.getRecords();
+
+
+        List<UserCommentRespDto> commentRespDtoList = Collections.emptyList();
+
+        if (!CollectionUtils.isEmpty(comments)) {
+            List<Long> bookIds = comments.stream()
+                    .map(BookComment::getBookId)
+                    .toList();
+
+            QueryWrapper<BookInfo> bookInfoQueryWrapper = new QueryWrapper<>();
+            bookInfoQueryWrapper.in(DatabaseConsts.CommonColumnEnum.ID.getName(), bookIds);
+            Map<Long, BookInfo> bookInfoMap = bookInfoMapper.selectList(bookInfoQueryWrapper)
+                    .stream()
+                    // 使用 Function.identity() 作为值的映射函数，意思是值就是流传入的值自己
+                    .collect(Collectors.toMap(BookInfo::getId, Function.identity()));
+
+            commentRespDtoList = comments.stream()
+                    .map(v -> {
+                BookInfo bookInfo = bookInfoMap.get(v.getBookId());
+                return UserCommentRespDto.builder()
+                        .commentContent(v.getCommentContent())
+                        .commentBook(bookInfo != null ? bookInfo.getBookName() : null)
+                        .commentBookPic(bookInfo != null ? bookInfo.getPicUrl() : null)
+                        .commentTime(v.getCreateTime())
+                        .build();
+            }).toList();
+        }
+        return RestResp.ok(PageRespDto.of(pageReqDto.getPageNum(), pageReqDto.getPageSize(),
+                page.getTotal(), commentRespDtoList));
+    }
+
+    /**
+     * 获取最新评论列表查询接口
+     */
+    @Override
+    public RestResp<BookCommentRespDto> listNewestComments(Long bookId) {
+        // 查询评论总数
+        QueryWrapper<BookComment> commentCountQueryWrapper = new QueryWrapper<>();
+        commentCountQueryWrapper.eq(DatabaseConsts.BookCommentTable.COLUMN_BOOK_ID, bookId);
+        Long commentTotal = bookCommentMapper.selectCount(commentCountQueryWrapper);
+        BookCommentRespDto bookCommentRespDto = BookCommentRespDto.builder()
+                .commentTotal(commentTotal).build();
+        if (commentTotal > 0) {
+
+            // 查询最新的评论列表
+            QueryWrapper<BookComment> commentQueryWrapper = new QueryWrapper<>();
+            commentQueryWrapper.eq(DatabaseConsts.BookCommentTable.COLUMN_BOOK_ID, bookId)
+                    .orderByDesc(DatabaseConsts.CommonColumnEnum.CREATE_TIME.getName())
+                    .last(DatabaseConsts.SqlEnum.LIMIT_5.getSql());
+            List<BookComment> bookComments = bookCommentMapper.selectList(commentQueryWrapper);
+
+            // 查询评论用户信息，并设置需要返回的评论用户名
+            List<Long> userIds = bookComments.stream()
+                    .map(BookComment::getUserId)
+                    .toList();
+
+            List<UserInfo> userInfos = userDaoManager.listUsers(userIds);
+            Map<Long, UserInfo> userInfoMap = userInfos
+                    .stream()
+                    .collect(Collectors.toMap(UserInfo::getId, Function.identity()));
+
+            List<BookCommentRespDto.CommentInfo> commentInfos = bookComments
+                    .stream()
+                    .map(v -> BookCommentRespDto.CommentInfo.builder()
+                            .id(v.getId())
+                            .commentUserId(v.getUserId())
+                            .commentUser(userInfoMap.get(v.getUserId()).getUsername())
+                            .commentUserPhoto(userInfoMap.get(v.getUserId()).getUserPhoto())
+                            .commentContent(v.getCommentContent())
+                            .commentTime(v.getCreateTime()).build()).toList();
+            bookCommentRespDto.setComments(commentInfos);
+        } else {
+            //这本书一条评论都没有时，给 DTO 的 comments 字段显式塞一个空列表
+            bookCommentRespDto.setComments(Collections.emptyList());
+        }
+        return RestResp.ok(bookCommentRespDto);
+    }
 }

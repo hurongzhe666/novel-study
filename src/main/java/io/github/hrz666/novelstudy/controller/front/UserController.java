@@ -4,19 +4,22 @@ package io.github.hrz666.novelstudy.controller.front;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.github.hrz666.novelstudy.core.auth.UserHolder;
 import io.github.hrz666.novelstudy.core.common.constant.CommonConsts;
+import io.github.hrz666.novelstudy.core.common.req.PageReqDto;
+import io.github.hrz666.novelstudy.core.common.resp.PageRespDto;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.core.constant.ApiRouterConsts;
 import io.github.hrz666.novelstudy.core.constant.DatabaseConsts;
 import io.github.hrz666.novelstudy.core.constant.SystemConfigConsts;
+import io.github.hrz666.novelstudy.dao.entity.BookComment;
 import io.github.hrz666.novelstudy.dao.entity.UserBookshelf;
 import io.github.hrz666.novelstudy.dao.mapper.UserBookshelfMapper;
 import io.github.hrz666.novelstudy.dto.UserInfoDto;
+import io.github.hrz666.novelstudy.dto.req.UserCommentReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserInfoUptReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserLoginReqDto;
 import io.github.hrz666.novelstudy.dto.req.UserRegisterReqDto;
-import io.github.hrz666.novelstudy.dto.resp.UserInfoRespDto;
-import io.github.hrz666.novelstudy.dto.resp.UserLoginRespDto;
-import io.github.hrz666.novelstudy.dto.resp.UserRegisterRespDto;
+import io.github.hrz666.novelstudy.dto.resp.*;
+import io.github.hrz666.novelstudy.service.BookService;
 import io.github.hrz666.novelstudy.service.UserService;
 import io.github.hrz666.novelstudy.service.impl.UserServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,6 +44,7 @@ public class UserController {
 
     private final UserService userService;
     private final UserBookshelfMapper userBookshelfMapper;
+    private final BookService bookService;
 
 
     /**
@@ -121,4 +125,51 @@ public class UserController {
     public RestResp<Integer> getBookshelfStatus(@Parameter(description = "小说ID")@RequestBody Long bookId) {
         return userService.getBookshelfStatus(UserHolder.getUserId(), bookId);
     }
+
+    /**
+     * 提交评论
+     * @param userCommentReqDto
+     * @return
+     */
+    @Operation(summary = "提交评论接口")
+    @PostMapping("comment")
+    public RestResp<Void> comment(@Valid @RequestBody UserCommentReqDto userCommentReqDto){
+        // 用户身份必须以后端登录态为准，不能信任前端传的 userId（防伪造）
+        userCommentReqDto.setUserId(UserHolder.getUserId());
+        return userService.saveComment(userCommentReqDto);
+    }
+
+    /**
+     * 更新评论
+     * @param id
+     * @return
+     */
+    @Operation(summary = "更新评论接口")
+    @PutMapping("comment/{id}")
+    public RestResp<Void> updateComment(@PathVariable Long id,@RequestBody String content){
+        Long userId=UserHolder.getUserId();
+        return userService.updateComment(userId,id,content);
+    }
+
+    /**
+     * 删除评论
+     * @param id
+     * @return
+     */
+    @Operation(summary = "删除评论接口")
+    @DeleteMapping("comment/{id}")
+    public RestResp<Void> deleteComment(@PathVariable Long id){
+        Long userId=UserHolder.getUserId();
+        return userService.deleteComment(userId,id);
+    }
+
+    /**
+     * 分页查询评论
+     */
+    @Operation(summary = "查询个人所有评论列表接口")
+    @GetMapping("comments")
+    public RestResp<PageRespDto<UserCommentRespDto>> listComments(PageReqDto pageReqDto) {
+        return bookService.listComments(UserHolder.getUserId(), pageReqDto);
+    }
+
 }
