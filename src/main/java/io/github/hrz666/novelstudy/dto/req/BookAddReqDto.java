@@ -7,7 +7,6 @@ import lombok.Data;
 
 /**
  * 小说发布 请求DTO
- *
  * @author hrz666
  * @date 2026/11/18
  */

@@ -4,7 +4,10 @@ package io.github.hrz666.novelstudy.service;
 import io.github.hrz666.novelstudy.core.common.req.PageReqDto;
 import io.github.hrz666.novelstudy.core.common.resp.PageRespDto;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
+import io.github.hrz666.novelstudy.dto.req.BookAddReqDto;
+import io.github.hrz666.novelstudy.dto.req.ChapterAddReqDto;
 import io.github.hrz666.novelstudy.dto.resp.*;
+import jakarta.validation.Valid;
 
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
@@ -83,4 +86,19 @@ public interface BookService {
      * 获取小说最新评论
      */
     RestResp<BookCommentRespDto> listNewestComments(Long bookId);
+
+    /**
+     * 保存小说信息,发布小说
+     */
+    RestResp<Void> saveBook(@Valid BookAddReqDto bookAddReqDto);
+
+    /**
+     * 获取作者小说列表
+     */
+    RestResp<PageRespDto<BookInfoRespDto>> listAuthorBooks(PageReqDto pageReqDto);
+
+    /**
+     * 保存小说章节信息,发布章节
+     */
+    RestResp<Void> saveBookChapter(@Valid ChapterAddReqDto dto);
 }

@@ -13,7 +13,11 @@ import io.github.hrz666.novelstudy.core.constant.DatabaseConsts;
 import io.github.hrz666.novelstudy.dao.entity.*;
 import io.github.hrz666.novelstudy.dao.mapper.BookChapterMapper;
 import io.github.hrz666.novelstudy.dao.mapper.BookCommentMapper;
+import io.github.hrz666.novelstudy.dao.mapper.BookContentMapper;
 import io.github.hrz666.novelstudy.dao.mapper.BookInfoMapper;
+import io.github.hrz666.novelstudy.dto.AuthorInfoDto;
+import io.github.hrz666.novelstudy.dto.req.BookAddReqDto;
+import io.github.hrz666.novelstudy.dto.req.ChapterAddReqDto;
 import io.github.hrz666.novelstudy.dto.resp.*;
 import io.github.hrz666.novelstudy.manager.cache.*;
 import io.github.hrz666.novelstudy.manager.dao.UserDaoManager;
@@ -21,10 +25,12 @@ import io.github.hrz666.novelstudy.service.BookService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -42,6 +48,8 @@ public class BookServiceImpl implements BookService {
     private final BookRankCacheManager bookRankCacheManager;
     private final BookCommentMapper bookCommentMapper;
     private final UserDaoManager userDaoManager;
+    private final AuthorInfoCacheManager authorInfoCacheManager;
+    private final BookContentMapper bookContentMapper;
 
 
     // 推荐小说数量
@@ -359,5 +367,131 @@ public class BookServiceImpl implements BookService {
             bookCommentRespDto.setComments(Collections.emptyList());
         }
         return RestResp.ok(bookCommentRespDto);
+    }
+
+    /**
+     * 发布小说接口
+     */
+    @Override
+    public RestResp<Void> saveBook(BookAddReqDto bookAddReqDto) {
+        // 先通过Threadlocal查清楚此线程的用户ID，是否是作家身份
+        Long userId = UserHolder.getUserId();
+        AuthorInfoDto authorInfo = authorInfoCacheManager.getAuthor(userId);
+        if (Objects.isNull(authorInfo)) {
+            return RestResp.fail(ErrorCodeEnum.AUTHOR_PUBLISH);
+        }
+
+        // 验证通过
+        // 检验小说名字是否已经存在
+        QueryWrapper<BookInfo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.BookTable.COLUMN_BOOK_NAME, bookAddReqDto.getBookName());
+        if (bookInfoMapper.selectCount(queryWrapper) > 0) {
+            return RestResp.fail(ErrorCodeEnum.AUTHOR_BOOK_NAME_EXIST);
+        }
+
+        // 开始保存小说信息
+        BookInfo bookInfo = new BookInfo();
+        bookInfo.setAuthorId(authorInfo.getId());
+        bookInfo.setCategoryId(bookAddReqDto.getCategoryId());
+        bookInfo.setAuthorName(authorInfo.getPenName());
+        bookInfo.setWorkDirection(bookAddReqDto.getWorkDirection());
+        bookInfo.setCategoryName(bookAddReqDto.getCategoryName());
+        bookInfo.setPicUrl(bookAddReqDto.getPicUrl());
+        bookInfo.setBookName(bookAddReqDto.getBookName());
+        bookInfo.setBookDesc(bookAddReqDto.getBookDesc());
+        bookInfo.setIsVip(bookAddReqDto.getIsVip());
+        bookInfo.setCreateTime(LocalDateTime.now());
+        bookInfo.setUpdateTime(LocalDateTime.now());
+        bookInfo.setScore(0);
+
+        bookInfoMapper.insert(bookInfo);
+
+        return RestResp.ok();
+    }
+
+    /**
+     * 获取作者小说列表查询接口
+     */
+    @Override
+    public RestResp<PageRespDto<BookInfoRespDto>> listAuthorBooks(PageReqDto pageReqDto) {
+        // 设置分页的参数
+        IPage<BookInfo> page = new Page<>();
+        page.setSize(pageReqDto.getPageSize());
+        page.setCurrent(pageReqDto.getPageNum());
+
+        // 查询作者的小说列表（book_info.author_id 存的是 author_info 主键，要用 getAuthorId）
+        QueryWrapper<BookInfo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.BookTable.AUTHOR_ID, UserHolder.getAuthorId());
+        queryWrapper.orderByDesc(DatabaseConsts.CommonColumnEnum.UPDATE_TIME.getName());
+        IPage<BookInfo> bookInfoPage = bookInfoMapper.selectPage(page, queryWrapper);
+
+        return RestResp.ok(PageRespDto.of(pageReqDto.getPageNum(), pageReqDto.getPageSize(), bookInfoPage.getTotal(),
+                bookInfoPage.getRecords().stream().map(v -> BookInfoRespDto.builder()
+                        .id(v.getId())
+                        .bookName(v.getBookName())
+                        .picUrl(v.getPicUrl())
+                        .categoryName(v.getCategoryName())
+                        .wordCount(v.getWordCount())
+                        .visitCount(v.getVisitCount())
+                        .updateTime(v.getUpdateTime())
+                        .build()).toList()));
+    }
+
+    /**
+     * 发布小说章节接口
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public RestResp<Void> saveBookChapter(ChapterAddReqDto dto) {
+        // 校验该作品是否属于当前作家
+        BookInfo bookInfo = bookInfoMapper.selectById(dto.getBookId());
+        if (!Objects.equals(bookInfo.getAuthorId(), UserHolder.getAuthorId())) {
+            return RestResp.fail(ErrorCodeEnum.USER_UN_AUTH);
+
+        }
+
+        // 保存章节相关信息到小说章节表
+        //  a) 查询最新章节号
+        int chapterNum = 0;
+        QueryWrapper<BookChapter> chapterQueryWrapper = new QueryWrapper<>();
+        chapterQueryWrapper.eq(DatabaseConsts.BookChapterTable.COLUMN_BOOK_ID, dto.getBookId())
+                .orderByDesc(DatabaseConsts.BookChapterTable.COLUMN_CHAPTER_NUM)
+                .last(DatabaseConsts.SqlEnum.LIMIT_1.getSql());
+        BookChapter bookChapter = bookChapterMapper.selectOne(chapterQueryWrapper);
+        if (Objects.nonNull(bookChapter)) {
+            chapterNum = bookChapter.getChapterNum() + 1;
+        }
+        //  b) 保存章节信息
+        BookChapter newBookChapter = new BookChapter();
+        newBookChapter.setBookId(dto.getBookId());
+        newBookChapter.setChapterNum(chapterNum);
+        newBookChapter.setChapterName(dto.getChapterName());
+        newBookChapter.setIsVip(dto.getIsVip());
+        newBookChapter.setWordCount(dto.getChapterContent().length());
+        newBookChapter.setCreateTime(LocalDateTime.now());
+        newBookChapter.setUpdateTime(LocalDateTime.now());
+        bookChapterMapper.insert(newBookChapter);
+
+        // 将章节内容插入到小说章节内容表
+        BookContent bookContent = new BookContent();
+        bookContent.setChapterId(newBookChapter.getId());
+        bookContent.setContent(dto.getChapterContent());
+        bookContent.setCreateTime(LocalDateTime.now());
+        bookContent.setUpdateTime(LocalDateTime.now());
+        bookContentMapper.insert(bookContent);
+
+        // 更新小说表:最新章节信息 + 总字数
+        BookInfo newBookInfo = new BookInfo();
+        newBookInfo.setId(dto.getBookId());
+        newBookInfo.setLastChapterId(newBookChapter.getId());
+        newBookInfo.setLastChapterName(newBookChapter.getChapterName());
+        newBookInfo.setLastChapterUpdateTime(LocalDateTime.now());
+        newBookInfo.setWordCount(bookInfo.getWordCount() + newBookChapter.getWordCount());
+        bookInfoMapper.updateById(newBookInfo);
+
+        // 清除小说信息缓存
+        bookInfoCacheManager.evictBookInfoCache(dto.getBookId());
+
+        return RestResp.ok();
     }
 }
