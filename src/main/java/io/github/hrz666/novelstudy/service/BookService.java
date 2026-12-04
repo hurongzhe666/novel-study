@@ -101,4 +101,9 @@ public interface BookService {
      * 保存小说章节信息,发布章节
      */
     RestResp<Void> saveBookChapter(@Valid ChapterAddReqDto dto);
+
+    /**
+     * 获取小说章节列表
+     */
+    RestResp<PageRespDto<BookChapterRespDto>> listBookChapters(Long bookId, PageReqDto pageReqDto);
 }

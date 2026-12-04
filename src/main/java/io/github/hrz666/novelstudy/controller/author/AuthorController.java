@@ -9,6 +9,7 @@ import io.github.hrz666.novelstudy.core.constant.ApiRouterConsts;
 import io.github.hrz666.novelstudy.dto.req.AuthorRegisterReqDto;
 import io.github.hrz666.novelstudy.dto.req.BookAddReqDto;
 import io.github.hrz666.novelstudy.dto.req.ChapterAddReqDto;
+import io.github.hrz666.novelstudy.dto.resp.BookChapterRespDto;
 import io.github.hrz666.novelstudy.dto.resp.BookInfoRespDto;
 import io.github.hrz666.novelstudy.service.AuthorService;
 import io.github.hrz666.novelstudy.service.BookService;
@@ -72,5 +73,15 @@ public class AuthorController {
 
         dto.setBookId(bookId);
         return bookService.saveBookChapter(dto);
+    }
+
+    /**
+     * 小说章节列表查询接口
+     */
+    @GetMapping("book/chapters/{bookId}")
+    @Operation(summary = "小说章节列表查询接口")
+    public RestResp<PageRespDto<BookChapterRespDto>> listBookChapters(@Parameter(description = "小说ID") @PathVariable("bookId") Long bookId,
+            @ParameterObject PageReqDto pageReqDto) {
+        return bookService.listBookChapters(bookId,pageReqDto);
     }
 }

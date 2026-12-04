@@ -494,4 +494,39 @@ public class BookServiceImpl implements BookService {
 
         return RestResp.ok();
     }
+
+    /**
+     * 获取小说章节列表查询接口
+     */
+    @Override
+    public RestResp<PageRespDto<BookChapterRespDto>> listBookChapters(Long bookId, PageReqDto pageReqDto) {
+        // 校验该作品是否属于当前作家
+        BookInfoRespDto bookInfo = bookInfoCacheManager.getBookInfo(bookId);
+        if (!Objects.equals(bookInfo.getAuthorId(), UserHolder.getAuthorId())) {
+            throw new BusinessException(ErrorCodeEnum.USER_UN_AUTH);
+        }
+
+        // 设置分页参数
+        IPage<BookChapter> page = new Page<>();
+        page.setSize(pageReqDto.getPageSize());
+        page.setCurrent(pageReqDto.getPageNum());
+
+        // 查询小说章节列表(倒序)
+        QueryWrapper<BookChapter> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(DatabaseConsts.BookChapterTable.COLUMN_BOOK_ID, bookId)
+                .orderByDesc(DatabaseConsts.BookChapterTable.COLUMN_CHAPTER_NUM);
+
+        IPage<BookChapter> bookChapterPage = bookChapterMapper.selectPage(page, queryWrapper);
+
+        return RestResp.ok(PageRespDto.of(pageReqDto.getPageNum(), pageReqDto.getPageSize(), bookChapterPage.getTotal(),
+                bookChapterPage.getRecords().stream().map(v -> BookChapterRespDto.builder()
+                        .id(v.getId())
+                        .bookId(v.getBookId())
+                        .chapterNum(v.getChapterNum())
+                        .chapterName(v.getChapterName())
+                        .chapterWordCount(v.getWordCount())
+                        .chapterUpdateTime(v.getUpdateTime())
+                        .isVip(v.getIsVip())
+                        .build()).toList()));
+    }
 }
