@@ -5035,3 +5035,240 @@ Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
 2026-12-04 16:44:31,340 INFO (DirectJDKLog.java:173)- Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-12-04 16:44:31,341 INFO (FrameworkServlet.java:532)- Initializing Servlet 'dispatcherServlet'
 2026-12-04 16:44:31,344 INFO (FrameworkServlet.java:554)- Completed initialization in 3 ms
+2026-12-04 16:45:21,134 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: 9bee7af625738df7
+Remote: 127.0.0.1
+GET http://127.0.0.1:8888/api/author/books HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+2026-12-04 16:45:21,631 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: 9bee7af625738df7
+Duration: 497 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:45:21 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":{"pageNum":"1","pageSize":"10","total":"1","list":[{"id":"1431630596354977793","categoryId":null,"categoryName":"玄幻奇幻","picUrl":"/image/2026\\12\\03\\97fcfe86c26901571b425a78b18ae21a.jpg","bookName":"嘎达嘎达","authorId":null,"authorName":null,"bookDesc":null,"bookStatus":null,"visitCount":"103","wordCount":"387","commentCount":null,"firstChapterId":null,"lastChapterId":null,"lastChapterName":null,"updateTime":"2026-12-03 13:14"}],"pages":"1"},"ok":true}
+2026-12-04 16:45:26,843 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: c97508b12161d53e
+Remote: 127.0.0.1
+GET http://127.0.0.1:8888/api/author/book/chapters/1431630596354977793 HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+2026-12-04 16:45:26,895 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: c97508b12161d53e
+Duration: 51 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:45:26 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":{"pageNum":"1","pageSize":"10","total":"1","list":[{"id":"1445988184596992001","bookId":"1431630596354977793","chapterNum":"0","chapterName":"咕咕嘎嘎姑姑噶","chapterWordCount":"387","chapterUpdateTime":"2026-12-04 16:06","isVip":"0"}],"pages":"1"},"ok":true}
+2026-12-04 16:45:36,797 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: 94d91b64eaaacfed
+Remote: 127.0.0.1
+GET http://127.0.0.1:8888/api/author/books HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+2026-12-04 16:45:36,837 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: 94d91b64eaaacfed
+Duration: 40 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:45:36 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":{"pageNum":"1","pageSize":"10","total":"1","list":[{"id":"1431630596354977793","categoryId":null,"categoryName":"玄幻奇幻","picUrl":"/image/2026\\12\\03\\97fcfe86c26901571b425a78b18ae21a.jpg","bookName":"嘎达嘎达","authorId":null,"authorName":null,"bookDesc":null,"bookStatus":null,"visitCount":"103","wordCount":"387","commentCount":null,"firstChapterId":null,"lastChapterId":null,"lastChapterName":null,"updateTime":"2026-12-03 13:14"}],"pages":"1"},"ok":true}
+2026-12-04 16:45:39,315 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: a0632296ae805f0e
+Remote: 127.0.0.1
+GET http://127.0.0.1:8888/api/author/book/chapters/1431630596354977793 HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+2026-12-04 16:45:39,346 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: a0632296ae805f0e
+Duration: 30 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:45:39 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":{"pageNum":"1","pageSize":"10","total":"1","list":[{"id":"1445988184596992001","bookId":"1431630596354977793","chapterNum":"0","chapterName":"咕咕嘎嘎姑姑噶","chapterWordCount":"387","chapterUpdateTime":"2026-12-04 16:06","isVip":"0"}],"pages":"1"},"ok":true}
+2026-12-04 16:46:28,274 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: 8eb99686850e30ee
+Remote: 127.0.0.1
+POST http://127.0.0.1:8888/api/author/book/chapter/1431630596354977793 HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+content-length: 258
+content-type: application/json
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+
+{"chapterName":"第一章-- 陨落的天才","chapterContent":"咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕","isVip":0}
+2026-12-04 16:46:28,473 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: 8eb99686850e30ee
+Duration: 200 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:46:28 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":null,"ok":true}
+2026-12-04 16:46:28,490 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: c413d8eaf3427531
+Remote: 127.0.0.1
+GET http://127.0.0.1:8888/api/author/book/chapters/1431630596354977793 HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+2026-12-04 16:46:28,527 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: c413d8eaf3427531
+Duration: 36 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:46:28 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":{"pageNum":"1","pageSize":"10","total":"2","list":[{"id":"1445988184596992002","bookId":"1431630596354977793","chapterNum":"1","chapterName":"第一章-- 陨落的天才","chapterWordCount":"61","chapterUpdateTime":"2026-12-04 16:46","isVip":"0"},{"id":"1445988184596992001","bookId":"1431630596354977793","chapterNum":"0","chapterName":"咕咕嘎嘎姑姑噶","chapterWordCount":"387","chapterUpdateTime":"2026-12-04 16:06","isVip":"0"}],"pages":"1"},"ok":true}
+2026-12-04 16:47:52,509 TRACE (DefaultHttpLogWriter.java:25)- Incoming Request: bc64354f8e664d13
+Remote: 127.0.0.1
+GET http://127.0.0.1:8888/api/author/book/chapters/1431630596354977793 HTTP/1.1
+accept: application/json, text/plain, */*
+accept-encoding: gzip, deflate, br, zstd
+accept-language: zh-CN,zh;q=0.9
+authorization: XXX
+connection: keep-alive
+host: 127.0.0.1:8888
+origin: http://localhost:1024
+referer: http://localhost:1024/
+sec-ch-ua: "Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile: ?0
+sec-ch-ua-platform: "Windows"
+sec-fetch-dest: empty
+sec-fetch-mode: cors
+sec-fetch-site: cross-site
+sec-fetch-storage-access: active
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+x-requested-with: XMLHttpRequest
+2026-12-04 16:47:52,535 TRACE (DefaultHttpLogWriter.java:30)- Outgoing Response: bc64354f8e664d13
+Duration: 26 ms
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:1024
+Connection: keep-alive
+Content-Type: application/json
+Date: Fri, 04 Dec 2026 08:47:52 GMT
+Keep-Alive: timeout=60
+Transfer-Encoding: chunked
+Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+
+{"code":"00000","message":"一切 ok","data":{"pageNum":"1","pageSize":"10","total":"2","list":[{"id":"1445988184596992002","bookId":"1431630596354977793","chapterNum":"1","chapterName":"第一章-- 陨落的天才","chapterWordCount":"61","chapterUpdateTime":"2026-12-04 16:46","isVip":"0"},{"id":"1445988184596992001","bookId":"1431630596354977793","chapterNum":"0","chapterName":"咕咕嘎嘎姑姑噶","chapterWordCount":"387","chapterUpdateTime":"2026-12-04 16:06","isVip":"0"}],"pages":"1"},"ok":true}
+2026-12-04 16:50:38,173 INFO (HikariDataSource.java:349)- HikariPool-1 - Shutdown initiated...
+2026-12-04 16:50:38,182 INFO (HikariDataSource.java:351)- HikariPool-1 - Shutdown completed.

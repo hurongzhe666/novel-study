@@ -9,8 +9,10 @@ import io.github.hrz666.novelstudy.core.constant.ApiRouterConsts;
 import io.github.hrz666.novelstudy.dto.req.AuthorRegisterReqDto;
 import io.github.hrz666.novelstudy.dto.req.BookAddReqDto;
 import io.github.hrz666.novelstudy.dto.req.ChapterAddReqDto;
+import io.github.hrz666.novelstudy.dto.req.ChapterUpdateReqDto;
 import io.github.hrz666.novelstudy.dto.resp.BookChapterRespDto;
 import io.github.hrz666.novelstudy.dto.resp.BookInfoRespDto;
+import io.github.hrz666.novelstudy.dto.resp.ChapterContentRespDto;
 import io.github.hrz666.novelstudy.service.AuthorService;
 import io.github.hrz666.novelstudy.service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -84,4 +86,33 @@ public class AuthorController {
             @ParameterObject PageReqDto pageReqDto) {
         return bookService.listBookChapters(bookId,pageReqDto);
     }
+
+    /**
+     * 小说章节内容查询接口
+     */
+    @GetMapping("book/chapter/{chapterId}")
+    @Operation(summary = "小说章节内容查询接口") //小说发布修改页回显
+    public RestResp<ChapterContentRespDto> getBookChapter(@PathVariable Long chapterId){
+        return bookService.getBookChapter(chapterId);
+    }
+
+    /**
+     * 小说章节内容更新接口
+     */
+    @PutMapping("book/chapter/{chapterId}")
+    @Operation(summary = "小说章节内容更新接口")
+    public RestResp<Void> updateBookChapter(@PathVariable Long chapterId, @Valid @RequestBody ChapterUpdateReqDto dto){
+        return bookService.updateBookChapter(chapterId, dto);
+    }
+
+    /**
+     * 小说章节删除接口
+     */
+    @DeleteMapping("book/chapter/{chapterId}")
+    @Operation(summary = "小说章节删除接口")
+    public RestResp<Void> deleteBookChapter(@PathVariable Long chapterId){
+        return bookService.deleteBookChapter(chapterId);
+    }
 }
+
+

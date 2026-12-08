@@ -6,6 +6,7 @@ import io.github.hrz666.novelstudy.core.common.resp.PageRespDto;
 import io.github.hrz666.novelstudy.core.common.resp.RestResp;
 import io.github.hrz666.novelstudy.dto.req.BookAddReqDto;
 import io.github.hrz666.novelstudy.dto.req.ChapterAddReqDto;
+import io.github.hrz666.novelstudy.dto.req.ChapterUpdateReqDto;
 import io.github.hrz666.novelstudy.dto.resp.*;
 import jakarta.validation.Valid;
 
@@ -106,4 +107,19 @@ public interface BookService {
      * 获取小说章节列表
      */
     RestResp<PageRespDto<BookChapterRespDto>> listBookChapters(Long bookId, PageReqDto pageReqDto);
+
+    /**
+     * 获取小说章节内容
+     */
+    RestResp<ChapterContentRespDto> getBookChapter(Long chapterId);
+
+    /**
+     * 修改小说章节信息
+     */
+    RestResp<Void> updateBookChapter(Long chapterId, @Valid ChapterUpdateReqDto dto);
+
+    /**
+     * 删除小说章节
+     */
+    RestResp<Void> deleteBookChapter(Long chapterId);
 }
